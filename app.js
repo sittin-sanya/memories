@@ -95,7 +95,7 @@
       fig.className = "shot reveal";
       fig.style.setProperty("--i", Math.min(i, 3));
       var img = document.createElement("img");
-      img.src = p.src;
+      img.src = p.src || (window.MEMORY_IMAGES || {})[p.key] || "";
       img.alt = p.caption || ("صورة " + (i + 1));
       img.loading = i < 2 ? "eager" : "lazy";
       img.width = 900; img.height = 1125;
@@ -255,6 +255,24 @@
   if (lockCfg.hint) setText("lockHint", lockCfg.hint);
   setText("lockInitials", (C.recipient || "\u2665").trim().charAt(0));
 
+  function loadImageScripts(cb) {
+    var files = C.imageScripts || [];
+    if (!files.length || window.MEMORY_IMAGES) { cb(); return; }
+    var i = 0, done = false;
+    function finish() { if (done) return; done = true; cb(); }
+    function next() {
+      if (done) return;
+      if (i >= files.length) { finish(); return; }
+      var sc = document.createElement("script");
+      sc.src = files[i++];
+      sc.onload = next;
+      sc.onerror = next;
+      document.head.appendChild(sc);
+    }
+    next();
+    window.setTimeout(finish, 5000);
+  }
+
   function openGift(instant) {
     if (opened) return;
     opened = true;
@@ -262,7 +280,7 @@
     giftEl.removeAttribute("aria-hidden");
     html.classList.remove("is-locked");
     document.title = C.recipient ? "\u0647\u062f\u064a\u0629 \u0644\u0640 " + C.recipient : "\u0647\u062f\u064a\u0629";
-    buildContent();
+    loadImageScripts(buildContent);
     if (instant) { lockEl.style.transition = "none"; }
     lockEl.classList.add("is-open");
     window.requestAnimationFrame(function () { giftEl.classList.add("is-live"); });

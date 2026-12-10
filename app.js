@@ -250,6 +250,8 @@
       musicBtn.classList.toggle("is-playing", playing);
       musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
       musicBtn.setAttribute("aria-label", playing ? "اقفل الأغنية" : "شغّل الأغنية");
+      var icon = musicBtn.querySelector(".music__icon");
+      if (icon) icon.textContent = playing ? "\u275a\u275a" : "\u266a";
     }
 
     function create() {

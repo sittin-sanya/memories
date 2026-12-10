@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1b1420" />
+<title>هدية</title>
+<meta name="description" content="هدية صغيرة فيها حاجات مش بتتقال كل يوم" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Almarai:wght@300;400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- قفل بسيط (شكلي): الباسورد موجود في الكود، فده مش حماية حقيقية على موقع ستاتيك -->
+<div class="lock" id="lock">
+  <div class="lock__seal" aria-hidden="true"><span id="lockInitials">&#9829;</span></div>
+  <p class="lock__kicker" id="lockKicker">هدية مقفولة</p>
+  <p class="lock__line" id="lockLine">اكتب الباسورد اللي وصلك</p>
+  <form class="lock__form" id="lockForm" autocomplete="off" novalidate>
+    <input class="lock__input" id="lockInput" type="password" inputmode="numeric" autocomplete="off"
+           aria-label="الباسورد" placeholder="• • • •" maxlength="24" />
+    <button class="lock__btn" id="lockBtn" type="submit">افتح</button>
+  </form>
+  <p class="lock__error" id="lockError" role="status" aria-live="polite"></p>
+  <p class="lock__hint" id="lockHint">في أغنية جوه، افتحها بالصوت</p>
+</div>
+
+<main class="gift" id="gift" aria-hidden="true">
+
+  <section class="hero" id="hero">
+    <div class="hero__bokeh" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hero__inner">
+      <p class="hero__kicker" id="heroKicker">لـ</p>
+      <h1 class="hero__name" id="heroName"></h1>
+      <div class="hero__rule" aria-hidden="true"></div>
+      <p class="hero__sub" id="heroSub"></p>
+      <p class="hero__note" id="heroNote"></p>
+    </div>
+    <div class="hero__cue" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="section counter" id="counter">
+    <p class="section__label" id="counterLabel">بقالنا مع بعض</p>
+    <p class="counter__num"><span id="daysNum">٠</span><span class="counter__unit" id="counterUnit">يوم</span></p>
+    <p class="counter__since" id="sinceLine"></p>
+  </section>
+
+  <section class="section gallery" id="gallery">
+    <h2 class="section__title" id="galleryTitle">لحظات</h2>
+    <div class="gallery__track" id="galleryTrack" tabindex="0" aria-label="معرض الصور"></div>
+    <div class="gallery__dots" id="galleryDots" aria-hidden="true"></div>
+  </section>
+
+  <section class="section timeline" id="timeline">
+    <h2 class="section__title" id="timelineTitle">حكايتنا</h2>
+    <ol class="timeline__list" id="timelineList"></ol>
+  </section>
+
+  <section class="section letter" id="letter">
+    <div class="letter__card reveal">
+      <p class="letter__title" id="letterTitle"></p>
+      <div class="letter__body" id="letterBody"></div>
+      <p class="letter__sig" id="letterSig"></p>
+    </div>
+  </section>
+
+  <section class="section closing" id="closing">
+    <div class="closing__inner">
+      <h2 class="closing__title reveal" id="closingTitle"></h2>
+      <p class="closing__line reveal" id="closingLine" style="--i:1"></p>
+      <p class="closing__from reveal" id="closingFrom" style="--i:2"></p>
+      <div class="closing__heart" aria-hidden="true">♥</div>
+    </div>
+  </section>
+
+</main>
+
+<button class="music" id="musicBtn" type="button" hidden aria-label="شغّل الأغنية" aria-expanded="false" aria-controls="player">
+  <span class="music__icon" aria-hidden="true">♪</span>
+  <span class="music__label" id="musicLabel"></span>
+</button>
+
+<div class="player" id="player" hidden>
+  <div class="player__card">
+    <div class="player__head">
+      <span class="player__title" id="playerTitle"></span>
+      <button class="player__close" id="playerClose" type="button" aria-label="اقفل الأغنية">✕</button>
+    </div>
+    <div class="player__frame" id="playerFrame"></div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;text-align:center;font-family:sans-serif">الهدية دي محتاجة الجافاسكريبت شغال عشان تشتغل.</p></noscript>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

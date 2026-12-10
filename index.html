@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Almarai:wght@300;400;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -81,24 +81,17 @@
 
 </main>
 
-<button class="music" id="musicBtn" type="button" hidden aria-label="شغّل الأغنية" aria-expanded="false" aria-controls="player">
+<button class="music" id="musicBtn" type="button" hidden aria-label="شغّل الأغنية" aria-pressed="false" aria-controls="playerHost">
   <span class="music__icon" aria-hidden="true">♪</span>
   <span class="music__label" id="musicLabel"></span>
 </button>
 
-<div class="player" id="player" hidden>
-  <div class="player__card">
-    <div class="player__head">
-      <span class="player__title" id="playerTitle"></span>
-      <button class="player__close" id="playerClose" type="button" aria-label="اقفل الأغنية">✕</button>
-    </div>
-    <div class="player__frame" id="playerFrame"></div>
-  </div>
-</div>
+<!-- مشغّل يوتيوب مخفي: الصوت بس، مفيش أي واجهة يوتيوب ظاهرة -->
+<div id="playerHost" aria-hidden="true"><div id="playerFrame"></div></div>
 
 <noscript><p style="padding:24px;text-align:center;font-family:sans-serif">الهدية دي محتاجة الجافاسكريبت شغال عشان تشتغل.</p></noscript>
 
-<script src="content.js"></script>
-<script src="app.js"></script>
+<script src="content.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

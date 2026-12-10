@@ -83,6 +83,16 @@
   }
 
   /* ---------- المعرض ---------- */
+  var imageSlots = [];
+
+  function fillImages() {
+    var map = window.MEMORY_IMAGES || {};
+    imageSlots.forEach(function (slot) {
+      var data = map[slot.key];
+      if (data && slot.img.getAttribute("src") !== data) slot.img.src = data;
+    });
+  }
+
   function buildGallery() {
   var track = $("#galleryTrack");
   var dotsEl = $("#galleryDots");
@@ -99,6 +109,7 @@
       img.alt = p.caption || ("صورة " + (i + 1));
       img.loading = i < 2 ? "eager" : "lazy";
       img.width = 900; img.height = 1125;
+      if (p.key) imageSlots.push({ img: img, key: p.key });
       var cap = document.createElement("figcaption");
       cap.className = "shot__cap";
       cap.textContent = p.caption || "";
@@ -257,20 +268,21 @@
 
   function loadImageScripts(cb) {
     var files = C.imageScripts || [];
-    if (!files.length || window.MEMORY_IMAGES) { cb(); return; }
+    if (!files.length || window.MEMORY_IMAGES) { if (cb) cb(); return; }
     var i = 0, done = false;
-    function finish() { if (done) return; done = true; cb(); }
+    function finish() { if (done) return; done = true; if (cb) cb(); }
     function next() {
       if (done) return;
       if (i >= files.length) { finish(); return; }
       var sc = document.createElement("script");
       sc.src = files[i++];
-      sc.onload = next;
+      sc.onload = function () { fillImages(); next(); };   // كل ملف بيوصل بيملأ صوره فورًا
       sc.onerror = next;
       document.head.appendChild(sc);
     }
     next();
-    window.setTimeout(finish, 5000);
+    // لو الشبكة بطيئة جدًا: المحتوى بيظهر خلاص، والصور بتتكمل لما توصل
+    window.setTimeout(function () { fillImages(); finish(); }, 20000);
   }
 
   function openGift(instant) {
@@ -280,7 +292,8 @@
     giftEl.removeAttribute("aria-hidden");
     html.classList.remove("is-locked");
     document.title = C.recipient ? "\u0647\u062f\u064a\u0629 \u0644\u0640 " + C.recipient : "\u0647\u062f\u064a\u0629";
-    loadImageScripts(buildContent);
+    buildContent();
+    loadImageScripts(fillImages);
     if (instant) { lockEl.style.transition = "none"; }
     lockEl.classList.add("is-open");
     window.requestAnimationFrame(function () { giftEl.classList.add("is-live"); });

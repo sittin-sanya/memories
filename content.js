@@ -46,14 +46,21 @@ window.GIFT = {
   gallery: {
     title: "لحظات",
     photos: [
-      { src: "assets/photo-1.jpg", caption: "سما" },
-      { src: "assets/photo-2.jpg", caption: "الضحكة دي" },
-      { src: "assets/photo-3.jpg", caption: "الصورة اللي بحبها" },
-      { src: "assets/photo-4.jpg", caption: "بصّة" },
-      { src: "assets/photo-5.jpg", caption: "طالعة حلوة في أي صورة" },
-      { src: "assets/photo-childhood.jpg", caption: "طفولتنا سوا" }
+      { key: "photo1", caption: "سما" },
+      { key: "photo2", caption: "الضحكة دي" },
+      { key: "photo3", caption: "الصورة اللي بحبها" },
+      { key: "photo4", caption: "بصّة" },
+      { key: "photo5", caption: "طالعة حلوة في أي صورة" },
+      { key: "photo6", caption: "طفولتنا سوا" }
     ]
   },
+
+  /* الصور متخزّنة base64 في ملفات assets/img-photoN.js
+     وبتحمّل بعد فتح القفل بس، عشان مفيش حاجة تنزل قبل الباسورد. */
+  imageScripts: [
+    "assets/img-photo1.js", "assets/img-photo2.js", "assets/img-photo3.js",
+    "assets/img-photo4.js", "assets/img-photo5.js", "assets/img-photo6.js"
+  ],
 
   /* ---------- حكايتنا ----------
      أي لحظة تقدر يكون معاها صورة: photo: "assets/..." */

@@ -85,11 +85,28 @@
   /* ---------- المعرض ---------- */
   var imageSlots = [];
 
+  /* نفس نسخة المحتوى بتتحط على ملفات الصور كـ ?v= عشان الكاش ما يخدمش نسخة قديمة */
+  function withVersion(p) {
+    var v = C.version ? "?v=" + C.version : "";
+    return (v && p.indexOf("?") === -1) ? p + v : p;
+  }
+
   function fillImages() {
     var map = window.MEMORY_IMAGES || {};
     imageSlots.forEach(function (slot) {
       var data = map[slot.key];
-      if (data && slot.img.getAttribute("src") !== data) slot.img.src = data;
+      if (!data) return;
+      if (slot.img.getAttribute("src") !== data) slot.img.src = data;
+      if (slot.img.parentNode) slot.img.parentNode.classList.remove("is-text");
+    });
+  }
+
+  /* لو صورة ما وصلتش خالص: الكارت يظهر بالكلام بس، مش إطار مكسور */
+  function settleImages() {
+    var map = window.MEMORY_IMAGES || {};
+    imageSlots.forEach(function (slot) {
+      if (map[slot.key]) return;
+      if (slot.img.parentNode) slot.img.parentNode.classList.add("is-text");
     });
   }
 
@@ -105,7 +122,8 @@
       fig.className = "shot reveal";
       fig.style.setProperty("--i", Math.min(i, 3));
       var img = document.createElement("img");
-      img.src = p.src || (window.MEMORY_IMAGES || {})[p.key] || "";
+      var initial = p.src || (window.MEMORY_IMAGES || {})[p.key] || "";
+      if (initial) img.src = initial;
       img.alt = p.caption || ("صورة " + (i + 1));
       img.loading = i < 2 ? "eager" : "lazy";
       img.width = 900; img.height = 1125;
@@ -213,44 +231,75 @@
 
   }
 
-  /* ---------- الأغنية (مشغّل يوتيوب رسمي) ---------- */
+  /* ---------- الأغنية (مشغّل يوتيوب مخفي) ----------
+     الصوت من يوتيوب، بس مفيش أي واجهة يوتيوب ظاهرة:
+     المشغّل برّه الشاشة، وزرار الصفحة هو التحكم الوحيد. */
   function setupMusic() {
-  var musicBtn = $("#musicBtn"), player = $("#player"), playerFrame = $("#playerFrame"), playerClose = $("#playerClose");
-  var song = C.song || {};
-  var videoId = (song.provider === "youtube" && /^[\w-]{6,20}$/.test(song.id || "")) ? song.id : "";
-  if (videoId) {
+    var musicBtn = $("#musicBtn");
+    var hostEl = $("#playerFrame");
+    var song = C.song || {};
+    var videoId = (song.provider === "youtube" && /^[\w-]{6,20}$/.test(song.id || "")) ? song.id : "";
+    if (!videoId || !musicBtn || !hostEl) return;
+
     musicBtn.hidden = false;
     setText("musicLabel", song.title || "الأغنية");
-    setText("playerTitle", song.title || "الأغنية");
-  }
-  function openPlayer() {
-    if (!videoId) return;
-    player.hidden = false;
-    playerFrame.innerHTML = "";
-    var iframe = document.createElement("iframe");
-    iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId +
-      "?autoplay=1&rel=0&playsinline=1&modestbranding=1";
-    iframe.title = song.title || "الأغنية";
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.setAttribute("allowfullscreen", "");
-    playerFrame.appendChild(iframe);
-    musicBtn.setAttribute("aria-expanded", "true");
-    musicBtn.classList.add("is-playing");
-  }
-  function closePlayer() {
-    player.hidden = true;
-    playerFrame.innerHTML = "";
-    musicBtn.setAttribute("aria-expanded", "false");
-    musicBtn.classList.remove("is-playing");
-  }
-  if (videoId) {
-    musicBtn.addEventListener("click", function () {
-      if (player.hidden) openPlayer(); else closePlayer();
-    });
-    playerClose.addEventListener("click", closePlayer);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !player.hidden) closePlayer(); });
-  }
 
+    var player = null, creating = false, playing = false, wantPlay = false;
+
+    function paint() {
+      musicBtn.classList.toggle("is-playing", playing);
+      musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+      musicBtn.setAttribute("aria-label", playing ? "اقفل الأغنية" : "شغّل الأغنية");
+    }
+
+    function create() {
+      if (player || creating || !window.YT || !window.YT.Player) return;
+      creating = true;
+      player = new window.YT.Player(hostEl, {
+        videoId: videoId,
+        playerVars: {
+          autoplay: 0, controls: 0, disablekb: 1, modestbranding: 1,
+          rel: 0, playsinline: 1, loop: 1, playlist: videoId
+        },
+        events: {
+          onReady: function (e) {
+            creating = false;
+            e.target.setVolume(65);
+            if (wantPlay) { wantPlay = false; e.target.playVideo(); }
+          },
+          onStateChange: function (e) {
+            playing = (e.data === 1);
+            musicBtn.dataset.state = String(e.data);
+            paint();
+          }
+        }
+      });
+    }
+
+    function ensureApi() {
+      if (window.YT && window.YT.Player) { create(); return; }
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); create(); };
+      if (!document.getElementById("ytApi")) {
+        var sc = document.createElement("script");
+        sc.id = "ytApi";
+        sc.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(sc);
+      }
+    }
+
+    function toggle() {
+      if (!player) {
+        wantPlay = true;
+        ensureApi();
+        return;
+      }
+      if (playing) player.pauseVideo(); else player.playVideo();
+    }
+
+    musicBtn.addEventListener("click", toggle);
+    paint();
+    ensureApi();   // بنجهّز المشغّل بعد فتح الهدية، عشان أول ضغطة تشغّل الصوت على طول
   }
 
   /* ---------- القفل وفتح الهدية ---------- */
@@ -270,12 +319,12 @@
     var files = C.imageScripts || [];
     if (!files.length || window.MEMORY_IMAGES) { if (cb) cb(); return; }
     var i = 0, done = false;
-    function finish() { if (done) return; done = true; if (cb) cb(); }
+    function finish() { if (done) return; done = true; fillImages(); settleImages(); if (cb) cb(); }
     function next() {
       if (done) return;
       if (i >= files.length) { finish(); return; }
       var sc = document.createElement("script");
-      sc.src = files[i++];
+      sc.src = withVersion(files[i++]);
       sc.onload = function () { fillImages(); next(); };   // كل ملف بيوصل بيملأ صوره فورًا
       sc.onerror = next;
       document.head.appendChild(sc);
@@ -355,7 +404,6 @@
       });
       if (only !== "hero") $("#hero").style.display = "none";
     }
-    if (params.has("player") && videoId) openPlayer();
   } else if (lockCfg.enabled === false) {
     openGift(true);
   } else if (unlockedThisSession()) {
